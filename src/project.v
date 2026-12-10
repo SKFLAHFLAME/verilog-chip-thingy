@@ -34,9 +34,6 @@ module tt_um_skflahflame_scenery(
   assign uio_out = 8'b0000_0000;
   assign uio_oe  = 8'b0000_0000;
 
-  // Suppress unused signals warning
-  wire _unused_ok = &{ena, ui_in, uio_in};
-
   hvsync_generator hvsync_gen(
     .clk(clk),
     .reset(~rst_n),
@@ -135,44 +132,49 @@ module tt_um_skflahflame_scenery(
                      (pix_y >= 10'd418 && pix_y < 10'd426);
 
   // ==========================================
-  // 4. COMPOSITING PRIORITY (front to back)
+  // 4. REGISTERED COMPOSITING PRIORITY
   // ==========================================
-  always @(*) begin
-    if (!video_active) begin
-      R = 2'b00; G = 2'b00; B = 2'b00;
+  always @(posedge clk) begin
+    if (~rst_n) begin
+      R <= 2'b00; G <= 2'b00; B <= 2'b00;
+    end else if (!video_active) begin
+      R <= 2'b00; G <= 2'b00; B <= 2'b00;
     end else if (is_p1_head) begin
-      R = 2'b11; G = 2'b10; B = 2'b01;
+      R <= 2'b11; G <= 2'b10; B <= 2'b01;
     end else if (is_p1_shirt) begin
-      R = 2'b00; G = 2'b11; B = 2'b11;
+      R <= 2'b00; G <= 2'b11; B <= 2'b11;
     end else if (is_p1_legs) begin
-      R = 2'b00; G = 2'b01; B = 2'b10;
+      R <= 2'b00; G <= 2'b01; B <= 2'b10;
     end else if (is_car1_wheel || is_car2_wheel) begin
-      R = 2'b00; G = 2'b00; B = 2'b00;
+      R <= 2'b00; G <= 2'b00; B <= 2'b00;
     end else if (is_car1_body) begin
-      R = 2'b11; G = 2'b00; B = 2'b00;
+      R <= 2'b11; G <= 2'b00; B <= 2'b00;
     end else if (is_car2_body) begin
-      R = 2'b11; G = 2'b11; B = 2'b00;
+      R <= 2'b11; G <= 2'b11; B <= 2'b00;
     end else if (is_lane_dash) begin
-      R = 2'b11; G = 2'b11; B = 2'b11;
+      R <= 2'b11; G <= 2'b11; B <= 2'b11;
     end else if (is_road) begin
-      R = 2'b01; G = 2'b01; B = 2'b01;
+      R <= 2'b01; G <= 2'b01; B <= 2'b01;
     end else if (is_sidewalk) begin
-      R = 2'b10; G = 2'b10; B = 2'b10;
+      R <= 2'b10; G <= 2'b10; B <= 2'b10;
     end else if (pix_y >= 10'd310) begin
-      R = 2'b00;
-      G = (pix_y < 10'd355) ? 2'b11 : 2'b10;
-      B = 2'b00;
+      R <= 2'b00;
+      G <= (pix_y < 10'd355) ? 2'b11 : 2'b10;
+      B <= 2'b00;
     end else if (is_mountain) begin
-      R = 2'b10; G = 2'b01; B = 2'b10;
+      R <= 2'b10; G <= 2'b01; B <= 2'b10;
     end else if (is_cloud) begin
-      R = 2'b11; G = 2'b11; B = 2'b11;
+      R <= 2'b11; G <= 2'b11; B <= 2'b11;
     end else if (is_sun) begin
-      R = 2'b11; G = 2'b11; B = 2'b00;
+      R <= 2'b11; G <= 2'b11; B <= 2'b00;
     end else begin
-      R = 2'b00;
-      G = high_sky ? 2'b10 : 2'b01;
-      B = 2'b11;
+      R <= 2'b00;
+      G <= high_sky ? 2'b10 : 2'b01;
+      B <= 2'b11;
     end
   end
+
+  // Suppress unused signals warning
+  wire _unused_ok = &{ena, ui_in, uio_in, cloud_x[9:7]};
 
 endmodule
